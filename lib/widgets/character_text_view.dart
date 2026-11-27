@@ -41,7 +41,7 @@ class CharacterTextView extends StatelessWidget {
 
   /// 说话人姓名到姓名颜色的映射。
   ///
-  /// 只有显式传入时才生效（当前仅旅行者语音页）：命中的段落会把行首的
+  /// 只有显式传入时才生效（旅行者、白术、菲谢尔的语音页）：命中的段落会把行首的
   /// 「姓名：」拆成独立 [TextSpan] 染色，其余文字与所有未命中的段落
   /// 仍沿用原来的单 [Text] 渲染，正文里再次出现的同名文字不会被染色。
   final Map<String, Color>? speakerColors;
@@ -218,7 +218,7 @@ Widget _buildParagraph(
   final String? speaker = block.speaker;
   final Color? speakerColor = speaker == null ? null : speakerColors?[speaker];
 
-  // 未命中染色配置时保持原来的单 Text（故事页与其他语音页因此完全不变）；
+  // 未命中染色配置时保持原来的单 Text（故事页与未配置的语音页因此完全不变）；
   // 命中时只把行首的「姓名：」（含全角冒号）换成角色色，
   // 正文里再次出现的同名文字仍继承段落样式里的白色。
   if (speaker != null && speakerColor != null) {

@@ -7,6 +7,7 @@ import 'package:flutter_application_genshin_1/models/character.dart';
 import 'package:flutter_application_genshin_1/models/character_text_document.dart';
 import 'package:flutter_application_genshin_1/screens/character_detail_page.dart';
 import 'package:flutter_application_genshin_1/screens/character_voice_page.dart';
+import 'package:flutter_application_genshin_1/widgets/character_text_page.dart';
 import 'package:flutter_application_genshin_1/widgets/character_text_view.dart';
 import 'package:flutter_application_genshin_1/widgets/solid_gradient_button.dart';
 
@@ -515,6 +516,53 @@ void main() {
     final TextSpan paimonLabel = paimonSpan.children![0] as TextSpan;
     expect(paimonLabel.text, '派蒙：');
     expect(paimonLabel.style?.color, const Color(0xFF35AACC));
+  });
+
+  testWidgets('白术与菲谢尔语音页按角色配置说话人姓名色', (WidgetTester tester) async {
+    _usePhoneViewport(tester);
+
+    const Character baizhu = Character(
+      enName: 'Baizhu',
+      zhName: '白术',
+      elementColor: Color(0xFF64A038),
+      elementIconPath: 'assets/elements/dendro.png',
+    );
+    await tester.pumpWidget(
+      const MaterialApp(home: CharacterVoicePage(character: baizhu)),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 900));
+
+    final CharacterTextPage baizhuPage = tester.widget<CharacterTextPage>(
+      find.byType(CharacterTextPage),
+    );
+    expect(baizhuPage.speakerColors, <String, Color>{
+      '白术': baizhu.elementColor,
+      '长生': const Color(0xFFCC9046),
+    });
+
+    const Character fischl = Character(
+      enName: 'Fischl',
+      zhName: '菲谢尔',
+      elementColor: Color(0xFF6957C2),
+      elementIconPath: 'assets/elements/electro.png',
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        key: UniqueKey(),
+        home: const CharacterVoicePage(character: fischl),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 900));
+
+    final CharacterTextPage fischlPage = tester.widget<CharacterTextPage>(
+      find.byType(CharacterTextPage),
+    );
+    expect(fischlPage.speakerColors, <String, Color>{
+      '菲谢尔': fischl.elementColor,
+      '奥兹': const Color(0xFF35AACC),
+    });
   });
 
   testWidgets('语音资源已声明且可读取', (WidgetTester tester) async {

@@ -48,7 +48,7 @@ class CharacterTextPage extends StatefulWidget {
 
   /// 台词说话人的姓名颜色（见 [CharacterTextView.speakerColors]）。
   ///
-  /// 默认 null：故事页与此前完全一致；只有双人对话稿（旅行者语音）会传入。
+  /// 默认 null：故事页与此前完全一致；旅行者、白术、菲谢尔的双人对话稿会传入。
   final Map<String, Color>? speakerColors;
 
   @override
