@@ -22,7 +22,7 @@
 | Android SDK | `C:\Users\17091\AppData\Local\Android\sdk`（见 `android/local.properties`） |
 | 目标平台 | **仅 Android**（无 `ios/`、`web/`、`windows/`） |
 
-```bash
+```text
 flutter pub get
 flutter analyze     # 必须 0 issue
 flutter test        # 必须全绿
@@ -30,9 +30,11 @@ flutter run
 flutter build apk --release   # 产物 build/app/outputs/flutter-apk/app-release.apk
 ```
 
-> 本机 `flutter.bat` 可能长时间无响应，可改用直接调用：
-> bash：`"/d/FlutterSDK/flutter/bin/cache/dart-sdk/bin/dart.exe" "/d/FlutterSDK/flutter/bin/cache/flutter_tools.snapshot" <子命令>`
-> （PowerShell 把路径换成 `D:\...` 并用 `&` 调用）。沙箱下 analyze / test / build 需写 `.dart_tool/`、`build/` 与 Gradle 缓存。
+> 本机 `flutter.bat` 可能长时间无响应，可改用直接调用（二选一）：
+> - bash：`"/d/FlutterSDK/flutter/bin/cache/dart-sdk/bin/dart.exe" "/d/FlutterSDK/flutter/bin/cache/flutter_tools.snapshot" <子命令>`
+> - PowerShell：`& 'D:\FlutterSDK\flutter\bin\cache\dart-sdk\bin\dart.exe' 'D:\FlutterSDK\flutter\bin\cache\flutter_tools.snapshot' <子命令>`
+>
+> 沙箱下 analyze / test / build 需写 `.dart_tool/`、`build/` 与 Gradle 缓存。
 
 ## 2. 目录与职责
 
