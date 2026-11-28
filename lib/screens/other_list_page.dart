@@ -791,7 +791,8 @@ class _HeaderBackButtonState extends State<_HeaderBackButton> {
         onTapUp: (TapUpDetails _) => _setPressed(false),
         onTap: widget.onTap,
         child: AnimatedScale(
-          scale: _pressed ? 0.9 : 1.0,
+          // 与 SolidGradientButton 一致的轻微收缩，避免反馈过强。
+          scale: _pressed ? 0.97 : 1.0,
           duration: const Duration(milliseconds: 110),
           curve: Curves.easeOutCubic,
           child: const SizedBox(

@@ -10,7 +10,7 @@
 - **数据规模**：8 国 124 位角色 + 4 组特殊角色 22 条（4 条与国家列表重复）= 146 条目 / 142 个名字；
   对应 `assets/stories` 130 篇、`assets/voices` 123 篇、`assets/elements` 11 张 PNG。
 - **界面与注释全中文**；视觉为「暗色星空 + 极光 + 半透明玻璃卡片」。
-- **仅 Android、仅竖屏**。质量门槛：`flutter analyze` 0 issue、`flutter test` 全绿（当前 29 个用例）。
+- **仅 Android、仅竖屏**。质量门槛：`flutter analyze` 0 issue、`flutter test` 全绿（当前 30 个用例）。
 
 ## 1. 环境与命令
 
@@ -62,7 +62,7 @@ assets/voices/    123 个 <角色名>_语音.md
 assets/elements/  11 张 PNG：7 元素 + moon_wheel + stellar_linchpin + empty + triquetra
 assets/fonts/     Genshin_Impact_Font.ttf（约 6.9 MB，family = GenshinFont）
 assets/icon/      仅供 flutter_launcher_icons，不参与运行时
-test/             解析器单测 14 + 界面测试 15；android/ 包名、签名、清单
+test/             解析器单测 14 + 界面测试 16；android/ 包名、签名、清单
 build/ .dart_tool/ 构建产物，勿手改；.widget_preview/ 与本项目无关，勿改
 pubspec.yaml      依赖 / 字体 / 资源声明；analysis_options.yaml 用 flutter_lints
 ```
@@ -86,11 +86,13 @@ L4 数据      models/character.dart / models/character_text_document.dart
 - 无路由表：跳转全用 `Navigator.push(PageRouteBuilder(...))`，`main.dart` 只声明 `home:`。
 
 ```
-HomePage ──pushReplacement 620ms（左滑出 / 右滑入）──► CatalogPage    # 首页不可返回
+HomePage ──pushReplacement 620ms（背景固定；首页内容左滑出 / 目录内容右滑入）──► CatalogPage    # 首页不可返回
 CatalogPage ──push 650 / pop 420ms（列表淡入；目录放大 1.18 并淡出）──► CharacterListPage / OtherListPage
    └── characterPageRoute 620 / 420ms（淡入 + 0.92→1.0）──► CharacterDetailPage ──► CharacterVoicePage
 ```
 
+- 首页 / 目录页都把「极光背景」与「内容」分成两层：自定义转场里背景不进任何 `SlideTransition`，
+  只有文字与图标滑动；目录页背景仅在入场时淡入（掩盖两个极光实例的相位差）。
 - 防重复入栈两道：路由侧 `ModalRoute.isCurrent`；按钮侧 `_busy` 350ms。
 - 解析延后 **650ms**（> 620ms 转场）；`_deferParsingDuration` 必须 ≥ 进入该页的转场时长。
 
@@ -151,7 +153,8 @@ Character.zhName ──(_resolveAssetBaseName 特例)──► assets/stories|vo
 ### 5.4 材质与阴影
 - 玻璃按钮 = 35% 元素色填充 + 1px 60% 元素色描边 + 黑色 16% 投影（blur 12 / offset 0,4）。
   `backgroundColor == Colors.black` 为特例：固定 60% 黑色，用于返回键。
-- 按压：缩放到 0.95（110ms `easeOutCubic`），回弹 420ms `elasticOut`；最短按压 110ms，`_busy` 350ms 防连点。
+- 按压：缩放到 0.97（110ms `easeOutCubic`），松开 160ms `easeOutCubic`（不用 `elasticOut`，避免过冲回弹）；
+  最短按压 110ms，`_busy` 350ms 防连点。列表页自绘的表头返回键同样用 0.97。
 - 悬浮表头 = 黑色 60% + 底部 1px 白 12% + 黑色 18% 投影。图标 = 24×24，白色 20% 柔光（blur 4 / spread 0.5），`cacheWidth: 96`。
 - **禁止** `BackdropFilter` / `ImageFiltered` / 大面积 `Opacity`：全项目 0 处实时模糊，靠透明度模拟磨砂。
 
@@ -220,7 +223,7 @@ Character.zhName ──(_resolveAssetBaseName 特例)──► assets/stories|vo
 `「散兵」斯卡拉姆齐` → `流浪者`；`空` / `荧` → `旅行者`。
 
 ## 8. 测试规范
-- 共 **29 个用例**（解析器 14 + 界面 15），只有两个测试文件；视口统一 `1170×2532 @3.0`（`_usePhoneViewport`），
+- 共 **30 个用例**（解析器 14 + 界面 16），只有两个测试文件；视口统一 `1170×2532 @3.0`（`_usePhoneViewport`），
   否则目录页会在默认 800×600 横屏下溢出。
 - **点击按钮后必须两段 pump**：`SolidGradientButton` 有 110ms 最短按压 + 620/650ms 转场。
   用现成的 `_tapSolidButton`，或 `pump()` → `pump(150ms)` → `pump(900ms)`。

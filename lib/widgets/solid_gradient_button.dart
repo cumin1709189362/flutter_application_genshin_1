@@ -18,7 +18,7 @@ class SolidGradientButton extends StatefulWidget {
     this.constraints,
     this.backgroundOpacity = 0.35,
     this.boxShadow,
-    this.pressedScale = 0.95,
+    this.pressedScale = 0.97,
     this.minPressDuration = const Duration(milliseconds: 110),
     this.semanticLabel,
   });
@@ -34,6 +34,8 @@ class SolidGradientButton extends StatefulWidget {
   final BoxConstraints? constraints;
   final double backgroundOpacity;
   final List<BoxShadow>? boxShadow;
+
+  /// 按下时缩放到的比例。默认只轻微收缩，避免反馈过强。
   final double pressedScale;
   final Duration minPressDuration;
   final String? semanticLabel;
@@ -43,6 +45,13 @@ class SolidGradientButton extends StatefulWidget {
 }
 
 class _SolidGradientButtonState extends State<SolidGradientButton> {
+  /// 按下收缩、松开复原的时长。
+  ///
+  /// 松开刻意不用 elasticOut：弹性曲线会先过冲再回弹，就是“Q 弹”的来源；
+  /// 改用短的 easeOutCubic，收缩轻微且一次到位。
+  static const Duration _pressInDuration = Duration(milliseconds: 110);
+  static const Duration _releaseDuration = Duration(milliseconds: 160);
+
   bool _pressed = false;
   bool _busy = false;
   DateTime? _pressStartedAt;
@@ -131,8 +140,8 @@ class _SolidGradientButtonState extends State<SolidGradientButton> {
         onTap: _handleTap,
         child: AnimatedScale(
           scale: _pressed ? widget.pressedScale : 1.0,
-          duration: Duration(milliseconds: _pressed ? 110 : 420),
-          curve: _pressed ? Curves.easeOutCubic : Curves.elasticOut,
+          duration: _pressed ? _pressInDuration : _releaseDuration,
+          curve: Curves.easeOutCubic,
           child: Container(
             width: widget.width,
             height: widget.height,

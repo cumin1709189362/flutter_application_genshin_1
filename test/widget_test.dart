@@ -5,8 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_application_genshin_1/main.dart';
 import 'package:flutter_application_genshin_1/models/character.dart';
 import 'package:flutter_application_genshin_1/models/character_text_document.dart';
+import 'package:flutter_application_genshin_1/screens/catalog_page.dart';
 import 'package:flutter_application_genshin_1/screens/character_detail_page.dart';
 import 'package:flutter_application_genshin_1/screens/character_voice_page.dart';
+import 'package:flutter_application_genshin_1/widgets/aurora_background.dart';
 import 'package:flutter_application_genshin_1/widgets/character_text_page.dart';
 import 'package:flutter_application_genshin_1/widgets/character_text_view.dart';
 import 'package:flutter_application_genshin_1/widgets/solid_gradient_button.dart';
@@ -51,6 +53,39 @@ void main() {
 
     // GridView 使用 shrinkWrap 后会构建全部条目，最后一个国家也应存在。
     expect(find.text('至冬'), findsOneWidget);
+  });
+
+  testWidgets('首页进入目录时背景固定，仅内容滑动', (WidgetTester tester) async {
+    _usePhoneViewport(tester);
+    await tester.pumpWidget(const GenshinApp());
+    await tester.pump(const Duration(milliseconds: 300));
+
+    await tester.tap(find.text('→'));
+    await tester.pump();
+    // 越过 110ms 最短按压后页面开始转场，再推进到转场中段。
+    await tester.pump(const Duration(milliseconds: 150));
+    await tester.pump(const Duration(milliseconds: 260));
+
+    // 首页与目录页的极光背景同时存在，且都保持全屏、左上角与屏幕重合：
+    // 转场中背景完全不平移，只有文字与图标参与滑动。
+    final Finder backgrounds = find.byType(AuroraBackground);
+    expect(backgrounds, findsNWidgets(2));
+    for (final Element element in backgrounds.evaluate()) {
+      final RenderBox box = element.renderObject! as RenderBox;
+      expect(box.localToGlobal(Offset.zero), Offset.zero);
+      expect(box.size, const Size(390, 844));
+    }
+
+    // 目录内容确实在滑动：转场中段标题仍在偏右的位置，结束后才回到原位。
+    final Finder catalogTitle = find.descendant(
+      of: find.byType(CatalogPage),
+      matching: find.text('Genshin Impact Characters'),
+    );
+    final double movingDx = tester.getTopLeft(catalogTitle).dx;
+
+    // 收尾，避免动画与定时器残留到下一个用例。
+    await tester.pump(const Duration(milliseconds: 900));
+    expect(movingDx, greaterThan(tester.getTopLeft(catalogTitle).dx));
   });
 
   testWidgets('目录卡片进入角色列表并可返回', (WidgetTester tester) async {
