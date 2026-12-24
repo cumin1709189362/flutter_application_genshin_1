@@ -29,6 +29,23 @@ Future<void> _tapSolidButton(WidgetTester tester, Finder finder) async {
   await tester.pump(const Duration(milliseconds: 900));
 }
 
+/// 从首页一路点到至冬角色列表里的指定角色，并等待故事解析完成。
+///
+/// 至冬角色按英文名排序，Anastasya / Danica 排在最前两位，无需滚动即可点击。
+Future<void> _openSnezhnayaCharacter(WidgetTester tester, String enName) async {
+  _usePhoneViewport(tester);
+  await tester.pumpWidget(const GenshinApp());
+  await tester.pump(const Duration(milliseconds: 300));
+
+  await _tapSolidButton(tester, find.text('→'));
+  await _tapSolidButton(tester, find.text('至冬'));
+  expect(find.text(enName), findsOneWidget);
+
+  await _tapSolidButton(tester, find.text(enName));
+  // 播放完 650ms 延迟解析后再推进一帧，让 FutureBuilder 展示正文。
+  await tester.pump();
+}
+
 void main() {
   testWidgets('首页展示标题与箭头按钮', (WidgetTester tester) async {
     _usePhoneViewport(tester);
@@ -406,6 +423,38 @@ void main() {
       find.byKey(const Key('character-voice-back-button')),
       findsOneWidget,
     );
+  });
+
+  testWidgets('安娜丝塔夏按钮可打开新收录的故事与语音', (WidgetTester tester) async {
+    await _openSnezhnayaCharacter(tester, 'Anastasya');
+
+    // 故事页：标题与首段正文都来自新加入的 assets/stories/安娜丝塔夏.md。
+    expect(find.text('安娜丝塔夏'), findsOneWidget);
+    expect(find.textContaining('我已经纠正过你很多次了'), findsOneWidget);
+    expect(find.text('故事未收录'), findsNothing);
+
+    await _tapSolidButton(tester, find.text('角色语音→'));
+
+    // 语音页：标题与首条语音都来自新加入的 assets/voices/安娜丝塔夏_语音.md。
+    expect(find.text('安娜丝塔夏 语音'), findsOneWidget);
+    expect(find.textContaining('叫我娜丝塔夏就好'), findsOneWidget);
+    expect(find.text('语音未收录'), findsNothing);
+  });
+
+  testWidgets('达妮卡按钮可打开新收录的故事与语音', (WidgetTester tester) async {
+    await _openSnezhnayaCharacter(tester, 'Danica');
+
+    // 故事页：标题与首段正文都来自新加入的 assets/stories/达妮卡.md。
+    expect(find.text('达妮卡'), findsOneWidget);
+    expect(find.textContaining('无一不将达妮卡奉为遥不可及的楷模'), findsOneWidget);
+    expect(find.text('故事未收录'), findsNothing);
+
+    await _tapSolidButton(tester, find.text('角色语音→'));
+
+    // 语音页：标题与首条语音都来自新加入的 assets/voices/达妮卡_语音.md。
+    expect(find.text('达妮卡 语音'), findsOneWidget);
+    expect(find.textContaining('我是至冬宫的宫廷女仆长，达妮卡'), findsOneWidget);
+    expect(find.text('语音未收录'), findsNothing);
   });
 
   testWidgets('长语音页按块懒加载，滚动后再构建后续段落', (WidgetTester tester) async {

@@ -8,9 +8,9 @@
 - **离线 Flutter Android 应用**：展示《原神》角色故事与语音，内容全部为本地 Markdown。
 - **零第三方运行时依赖**：`pubspec.yaml` 的 dependencies 只有 `flutter`；无后端、无网络、无数据库。
 - **数据规模**：8 国 124 位角色 + 4 组特殊角色 22 条（4 条与国家列表重复）= 146 条目 / 142 个名字；
-  对应 `assets/stories` 130 篇、`assets/voices` 123 篇、`assets/elements` 11 张 PNG。
+  对应 `assets/stories` 132 篇、`assets/voices` 125 篇、`assets/elements` 11 张 PNG。
 - **界面与注释全中文**；视觉为「暗色星空 + 极光 + 半透明玻璃卡片」。
-- **仅 Android、仅竖屏**。质量门槛：`flutter analyze` 0 issue、`flutter test` 全绿（当前 30 个用例）。
+- **仅 Android、仅竖屏**。质量门槛：`flutter analyze` 0 issue、`flutter test` 全绿（当前 32 个用例）。
 
 ## 1. 环境与命令
 
@@ -27,7 +27,7 @@ flutter pub get
 flutter analyze     # 必须 0 issue
 flutter test        # 必须全绿
 flutter run
-flutter build apk --release   # 产物 build/app/outputs/flutter-apk/app-release.apk
+flutter build apk --release   # 仅由用户发布时执行；AI 禁止执行
 ```
 
 > 本机 `flutter.bat` 可能长时间无响应，可改用直接调用（二选一）：
@@ -57,12 +57,12 @@ lib/
 │  └─ character_text_view.dart  长文渲染：ListView.builder 按块懒加载
 └─ utils/page_routes.dart       详情 / 语音共用转场
 
-assets/stories/   130 个 <角色名>.md
-assets/voices/    123 个 <角色名>_语音.md
+assets/stories/   132 个 <角色名>.md
+assets/voices/    125 个 <角色名>_语音.md
 assets/elements/  11 张 PNG：7 元素 + moon_wheel + stellar_linchpin + empty + triquetra
 assets/fonts/     Genshin_Impact_Font.ttf（约 6.9 MB，family = GenshinFont）
 assets/icon/      仅供 flutter_launcher_icons，不参与运行时
-test/             解析器单测 14 + 界面测试 16；android/ 包名、签名、清单
+test/             解析器单测 14 + 界面测试 18；android/ 包名、签名、清单
 build/ .dart_tool/ 构建产物，勿手改；.widget_preview/ 与本项目无关，勿改
 pubspec.yaml      依赖 / 字体 / 资源声明；analysis_options.yaml 用 flutter_lints
 ```
@@ -223,7 +223,7 @@ Character.zhName ──(_resolveAssetBaseName 特例)──► assets/stories|vo
 `「散兵」斯卡拉姆齐` → `流浪者`；`空` / `荧` → `旅行者`。
 
 ## 8. 测试规范
-- 共 **30 个用例**（解析器 14 + 界面 16），只有两个测试文件；视口统一 `1170×2532 @3.0`（`_usePhoneViewport`），
+- 共 **32 个用例**（解析器 14 + 界面 18），只有两个测试文件；视口统一 `1170×2532 @3.0`（`_usePhoneViewport`），
   否则目录页会在默认 800×600 横屏下溢出。
 - **点击按钮后必须两段 pump**：`SolidGradientButton` 有 110ms 最短按压 + 620/650ms 转场。
   用现成的 `_tapSolidButton`，或 `pump()` → `pump(150ms)` → `pump(900ms)`。
@@ -248,7 +248,7 @@ Character.zhName ──(_resolveAssetBaseName 特例)──► assets/stories|vo
 `TickerMode` 会被框架置为 `false`，不会真的重复出帧）。
 
 ## 10. 已知缺口 / 待办
-- **缺资源**（显示「未收录」，属预期降级）：国家列表缺安娜丝塔夏、达妮卡、诺伊（至冬）；
+- **缺资源**（显示「未收录」，属预期降级）：国家列表缺诺伊（至冬）；
   特殊角色缺皮耶罗、卡皮塔诺、多托雷、普契涅拉、席诺拉、潘塔罗涅、纳贝里士、若娜瓦、
   伊斯塔露、阿斯莫代与坎瑞亚五大罪人（共 15 条）。
 - 诺伊暂用 `Colors.grey` + `assets/elements/empty.png` 占位；`README.md` 仍是 Flutter 模板。
@@ -266,11 +266,13 @@ Character.zhName ──(_resolveAssetBaseName 特例)──► assets/stories|vo
 | 密码文件 | `android/key.properties`（`storeFile` 相对 `android/app/`） |
 | 版本控制 | `android/.gitignore` 忽略 `key.properties` 与 `**/*.jks`——**不入库，必须单独备份** |
 | 兜底 | `key.properties` 缺失时自动退回 debug 签名，保证 `flutter run` 可用 |
-| 版本号 | `pubspec.yaml` 的 `version: x.y.z+N`；**每发一版把 N 加 1** |
+| 版本号 | `pubspec.yaml` 的 `version: x.y.z+N`；**是否修改、如何修改必须由用户亲自指明，AI 不得自行改动** |
 
-1. **改 `applicationId` 等于换了一个 App**（旧包并存、数据不互通）；**换签名必须卸载重装**，同一 keystore 才能覆盖升级。
-2. 发布构建：`flutter build apk --release`，产物 `build/app/outputs/flutter-apk/app-release.apk`。
-3. keystore 一旦丢失，就无法再发布「可覆盖安装」的更新，只能让用户卸载重装。
+1. **禁止 AI 发布**：AI 修改并完成测试后，**必须交给用户核查**；用户核查后会自行 release，**不需要也不允许 AI 执行发布**。AI 不得自行运行 `flutter build apk --release` 或发布 APK。
+2. **版本号等发布相关改动须用户亲自指明**：包括但不限于 `pubspec.yaml` 的 `version`（版本名与构建号 N）、`applicationId`、签名配置，未经用户明确指示，AI 不得自行修改。
+3. **改 `applicationId` 等于换了一个 App**（旧包并存、数据不互通）；**换签名必须卸载重装**，同一 keystore 才能覆盖升级。
+4. 发布构建（**仅用户执行**）：`flutter build apk --release`，产物 `build/app/outputs/flutter-apk/app-release.apk`。
+5. keystore 一旦丢失，就无法再发布「可覆盖安装」的更新，只能让用户卸载重装。
 
 ## 12. 代码风格
 - `dart format` 默认 80 列；提交前对改动文件跑一次。
