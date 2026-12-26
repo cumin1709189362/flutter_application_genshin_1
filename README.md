@@ -1,17 +1,43 @@
-# flutter_application_genshin_1
+# 原神 · 角色故事与语音
 
-A new Flutter project.
+一款**离线**的 Flutter Android 应用，用于在手机上阅读《原神》角色的故事与语音。
 
-## Getting Started
+所有内容随安装包内置，不依赖后端、网络或数据库；安装后即可使用。
 
-This project is a starting point for a Flutter application.
+## 功能
 
-A few resources to get you started if this is your first Flutter project:
+- 按地区浏览 8 国共 124 位角色，另设 4 组特殊角色入口
+- 阅读角色故事与语音文稿，支持章节标题、解锁条件、来源等排版
+- 暗色星空 + 极光 + 半透明玻璃卡片的视觉风格
+- 仅支持 Android 竖屏；字号跟随系统设置（限制在 0.8–1.4 倍）
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## 项目结构
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```text
+lib/
+├─ main.dart       入口：主题、状态栏、竖屏锁定、字号限制
+├─ models/         角色数据模型、Markdown 解析器
+├─ screens/        首页、目录、角色列表、故事页、语音页
+├─ widgets/        极光背景、玻璃按钮、长文渲染
+└─ utils/          页面转场
+assets/
+├─ stories/        角色故事 Markdown
+├─ voices/         角色语音 Markdown
+├─ elements/       元素与特殊图标
+├─ fonts/          原神字体
+└─ icon/           应用图标源文件
+test/              解析器与界面测试
+android/           Android 工程与签名配置
+```
+
+## 内容
+
+- 故事或语音尚未收录时，页面会显示「未收录」，属预期行为。
+
+## 技术特点
+
+- 运行时零第三方依赖，仅使用 Flutter SDK 自身能力
+- Markdown 解析、玻璃质感按钮、极光背景均由项目自行实现
+- 长文按块懒加载，转场后再解析正文，避免打开大篇幅语音稿时卡顿
+
+更详细的架构说明、开发约定与发布注意事项见 [AGENTS.md](AGENTS.md)。
